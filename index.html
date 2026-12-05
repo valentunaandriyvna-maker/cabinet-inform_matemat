@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="uk" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Кабінет інформатики та математики — Валентини Рибачук</title>
+  <!-- Підключення Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Шрифт Inter з підтримкою кирилиці -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Плавні переходи та адаптивність розміру шрифту для панелі доступності */
+    html {
+      font-size: 16px;
+    }
+    html.font-small {
+      font-size: 14.5px;
+    }
+    html.font-large {
+      font-size: 18px;
+    }
+    html.high-contrast body {
+      background-color: #ffffff !important;
+      color: #000000 !important;
+    }
+    html.high-contrast .bg-slate-50,
+    html.high-contrast .bg-slate-100 {
+      background-color: #ffffff !important;
+    }
+    html.high-contrast .border-slate-200 {
+      border-color: #000000 !important;
+      border-width: 2px !important;
+    }
+    /* Кастомний скролбар */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-[#F6F3FF] text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Сповіщення (Toast) замість alert() -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Верхня панель навігації -->
+  <header class="sticky top-0 z-40 bg-[#FAF8FF]/95 backdrop-blur border-b border-[#E4DDFB] shadow-sm shadow-violet-100/50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Логотип та назва -->
+        <button onclick="navigateTo('home')" class="flex items-center gap-3 text-left group focus:outline-none">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-600 to-purple-600 text-white flex items-center justify-center shadow-md shadow-violet-200 group-hover:scale-105 transition-transform shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <div>
+            <div class="font-extrabold text-slate-900 text-sm sm:text-base md:text-lg leading-tight tracking-tight">
+              Кабінет інформатики <span class="text-violet-600">та</span> математики
+            </div>
+            <div class="text-[11px] sm:text-xs font-medium text-violet-700/85 leading-tight mt-0.5">
+              Валентини Рибачук
+            </div>
+          </div>
+        </button>
+
+        <!-- Права частина: доступність + кнопка Адмінки -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Перемикач розміру шрифту -->
+          <div class="hidden md:flex items-center bg-violet-100/70 rounded-lg p-1 border border-[#E4DDFB]" title="Розмір тексту">
+            <button onclick="setFontSize('sm')" id="btn-font-sm" class="px-2 py-1 text-xs font-semibold rounded-md text-slate-600 hover:bg-white transition">A-</button>
+            <button onclick="setFontSize('md')" id="btn-font-md" class="px-2 py-1 text-xs font-semibold rounded-md bg-white text-violet-700 shadow-sm transition">A</button>
+            <button onclick="setFontSize('lg')" id="btn-font-lg" class="px-2 py-1 text-xs font-semibold rounded-md text-slate-600 hover:bg-white transition">A+</button>
+          </div>
+
+          <!-- Кнопка Адмінки -->
+          <button onclick="openAdminGate()" id="admin-nav-btn" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold bg-violet-950 text-white hover:bg-violet-700 transition shadow-sm shadow-violet-200">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            <span>Адмінка</span>
+            <span id="admin-active-dot" class="hidden w-2 h-2 rounded-full bg-emerald-400"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Навігаційна панель розділів (Головна + окремі класи) -->
+      <nav aria-label="Розділи класів" class="flex items-center gap-1.5 py-2.5 overflow-x-auto no-scrollbar border-t border-[#E4DDFB]/70" id="section-tabs">
+        <!-- Вкладки генеруються динамічно з JS -->
+      </nav>
+    </div>
+  </header>
+
+  <!-- Основний контент -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ==================== РОЗДІЛ 1: ГОЛОВНА ==================== -->
+    <section id="view-home" class="space-y-8 animate-fade-in">
+      <!-- Банер привітання -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-violet-700 via-purple-600 to-fuchsia-600 text-white p-6 sm:p-10 shadow-xl shadow-violet-200/70">
+        <div class="relative z-10 max-w-3xl space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs sm:text-sm font-medium">
+            <span>✨ Пізнавай • Тренуй розум • Рухайся вперед до вершин знань!</span>
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+            Кабінет інформатики та математики
+            <span class="block text-sm sm:text-lg font-medium text-violet-200 mt-1.5 tracking-normal">Валентини Рибачук</span>
+          </h1>
+          <p class="text-violet-100 text-sm sm:text-base leading-relaxed">
+            Обирайте свій клас у меню вище або скористайтеся швидким пошуком, щоб потренувати обчислення, алгоритми, кодування інформації та основи програмування прямо у браузері.
+          </p>
+
+          <!-- Пошук по всьому порталу -->
+          <div class="pt-2">
+            <div class="relative max-w-xl">
+              <input
+                type="text"
+                id="global-search"
+                oninput="handleGlobalSearch(this.value)"
+                placeholder="Пошук вправи за назвою, темою або класом (напр. дроби, двійкова, HTML)..."
+                class="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-white text-slate-900 placeholder-violet-400 text-sm sm:text-base shadow-lg shadow-violet-900/15 focus:outline-none focus:ring-4 focus:ring-white/35"
+              />
+              <svg class="w-5 h-5 text-violet-400 absolute left-4 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </div>
+          </div>
+        </div>
+      <!-- Результати глобального пошуку (показується лише коли введено запит) -->
+      <div id="global-search-results" class="hidden space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900">
+            Результати пошуку: <span id="search-count" class="text-violet-600">0</span>
+          </h2>
+          <button onclick="clearGlobalSearch()" class="text-sm font-medium text-violet-600 hover:text-violet-900">Очистити пошук ✕</button>
+        </div>
+        <div id="search-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </div>
+
+      <!-- Швидкий вибір розділу (Картки класів) -->
+      <div id="home-sections-overview" class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl font-bold text-slate-900">Оберіть предмет та клас</h2>
+          <span class="text-xs sm:text-sm text-violet-700/80 font-medium" id="total-stats-badge">Всього вправ: 0</span>
+        </div>
+        <div id="sections-overview-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Картки розділів генеруються динамічно -->
+        </div>
+      </div>
+
+      <!-- Останні додані / рекомендовані тренажери -->
+      <div id="home-recent-block" class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">Навчайся, тренуйся та впевнено крокуй уперед!</h2>
+            <p class="text-xs sm:text-sm text-violet-700/80">Інтерактивні тренажери та вправи для кожного учня</p>
+          </div>
+          <span class="text-xs text-violet-700/75">Натисніть «Запустити», щоб почати</span>
+        </div>
+        <div id="recent-exercises-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <!-- Картки вправ -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== РОЗДІЛ 2: СТОРІНКА КОНКРЕТНОГО КЛАСУ ==================== -->
+    <section id="view-section" class="hidden space-y-6 animate-fade-in">
+      <!-- Заголовок розділу класу -->
+      <div id="section-header-card" class="rounded-3xl p-6 sm:p-8 border border-[#E4DDFB] shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="flex items-center gap-2">
+            <span id="sec-badge" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider">Предмет</span>
+            <span id="sec-count" class="text-xs font-medium text-violet-700/80">0 вправ</span>
+          </div>
+          <h1 id="sec-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900">Назва розділу</h1>
+          <p id="sec-desc" class="text-sm sm:text-base text-slate-600 max-w-2xl">Опис розділу</p>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="quickAddForCurrentSection()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[#E4DDFB] hover:border-violet-400 text-violet-800 hover:text-violet-600 text-sm font-semibold shadow-sm transition">
+            <span>+ Додати HTML-вправу сюди</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Панель фільтрів за типом вправи + пошук у класі -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-[#FAF8FF] p-4 rounded-2xl border border-[#E4DDFB] shadow-sm">
+        <div class="flex flex-wrap items-center gap-1.5" id="type-filter-buttons">
+          <!-- Кнопки фільтрів: Усі, Тренажер, Інтерактивна вправа, Тест / Вікторина, Практична робота -->
+        </div>
+        <div class="relative w-full sm:w-64">
+          <input
+            type="text"
+            id="section-search"
+            oninput="renderCurrentSectionExercises()"
+            placeholder="Пошук у цьому класі..."
+            class="w-full pl-9 pr-3 py-2 rounded-xl bg-white border border-[#E4DDFB] text-sm focus:outline-none focus:border-violet-500"
+          />
+          <svg class="w-4 h-4 text-violet-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Сітка карток вправ обраного класу -->
+      <div id="section-exercises-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- Динамічні картки -->
+      </div>
+    </section>
+
+    <!-- ==================== РОЗДІЛ 3: ПАНЕЛЬ АДМІНІСТРАТОРА (ВЧИТЕЛЯ) ==================== -->
+    <section id="view-admin" class="hidden space-y-8 animate-fade-in">
+      <!-- Верхня панель Адмінки -->
+      <div class="bg-gradient-to-r from-violet-950 via-purple-900 to-violet-900 text-white rounded-3xl p-6 sm:p-8 shadow-lg shadow-violet-200 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="space-y-1.5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-400/20 text-violet-200 text-xs font-semibold">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Режим вчителя активний
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold">Панель керування вправами</h1>
+          <p class="text-violet-200 text-sm max-w-2xl">
+            Завантажуйте готові інтерактивні вправи у форматі <code class="bg-violet-950/80 px-1.5 py-0.5 rounded text-fuchsia-300">.html</code> у будь-який клас, перевіряйте їх роботу та зберігайте оновлений сайт для GitHub Pages.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button onclick="downloadUpdatedSiteHtml()" class="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm shadow-md transition" title="Завантажити єдиний файл index.html з усіма доданими вправами для публікації на GitHub Pages">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Завантажити оновлений index.html</span>
+          </button>
+          <button onclick="logoutAdmin()" class="px-4 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-violet-100 font-semibold text-sm transition">
+            Вийти з адмінки
+          </button>
+        </div>
+      </div>
+
+      <!-- Підказка про роботу на GitHub Pages -->
+      <div class="bg-[#FAF8FF] border border-[#E4DDFB] rounded-2xl p-4 sm:p-5 flex items-start gap-3.5 text-sm text-violet-950">
+        <span class="text-xl shrink-0">💡</span>
+        <div class="space-y-1">
+          <p class="font-bold text-violet-900">Як опублікувати нові вправи для всіх учнів (GitHub Pages):</p>
+          <p class="text-slate-700 leading-relaxed">
+            Коли ви завантажуєте <code class="bg-violet-100 text-violet-800 px-1.5 py-0.5 rounded">.html</code>-файл вправи тут, вона миттєво зберігається у вашому браузері. Щоб цю вправу побачили всі учні зі своїх телефонів чи комп'ютерів на GitHub Pages, натисніть зелену кнопку <strong>«Завантажити оновлений index.html»</strong> і замініть файл <code class="bg-violet-100 text-violet-800 px-1.5 py-0.5 rounded">index.html</code> у вашому репозиторії на GitHub.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <!-- Ліва колонка (5/12): Форма додавання / редагування HTML-вправи -->
+        <div class="lg:col-span-5 space-y-6">
+          <form id="exercise-form" onsubmit="saveExerciseForm(event)" class="bg-white rounded-3xl border border-[#E4DDFB] p-6 shadow-sm space-y-4">
+            <div class="flex items-center justify-between border-b border-violet-100 pb-3">
+              <h2 id="form-heading" class="text-lg font-extrabold text-slate-900">Додати нову HTML-вправу</h2>
+              <button type="button" id="cancel-edit-btn" onclick="resetExerciseForm()" class="hidden text-xs font-semibold text-rose-600 hover:underline">Скасувати редагування</button>
+            </div>
+
+            <input type="hidden" id="edit-exercise-id" value="" />
+
+            <!-- Вибір розділу (класу) -->
+            <div>
+              <label for="ex-section" class="block text-xs font-bold uppercase tracking-wider text-violet-900/75 mb-1.5">Розділ (Предмет і клас) *</label>
+              <select id="ex-section" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#E4DDFB] bg-[#FAF8FF] text-sm font-medium focus:outline-none focus:border-violet-600">
+                <!-- Заповнюється з JS -->
+              </select>
+            </div>
+
+            <!-- Назва вправи -->
+            <div>
+              <label for="ex-title" class="block text-xs font-bold uppercase tracking-wider text-violet-900/75 mb-1.5">Назва вправи / тренажера *</label>
+              <input type="text" id="ex-title" required placeholder="Наприклад: Тренажер «Додавання звичайних дробів»" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E4DDFB] bg-[#FAF8FF] text-sm focus:outline-none focus:border-violet-600" />
+            </div>
+
+            <!-- Тип вправи -->
+            <div>
+              <label for="ex-type" class="block text-xs font-bold uppercase tracking-wider text-violet-900/75 mb-1.5">Категорія</label>
+              <select id="ex-type" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E4DDFB] bg-[#FAF8FF] text-sm font-medium focus:outline-none focus:border-violet-600">
+                <option value="Тренажер">Тренажер</option>
+                <option value="Інтерактивна вправа">Інтерактивна вправа</option>
+                <option value="Тест / Вікторина">Тест / Вікторина</option>
+                <option value="Практична робота">Практична робота</option>
+              </select>
+            </div>
+
+            <!-- Короткий опис -->
+            <div>
+              <label for="ex-desc" class="block text-xs font-bold uppercase tracking-wider text-violet-900/75 mb-1.5">Тема уроку / опис для учнів *</label>
+              <textarea id="ex-desc" rows="2" required placeholder="Коротко опишіть, що потрібно виконати у вправі..." class="w-full px-3.5 py-2.5 rounded-xl border border-[#E4DDFB] bg-[#FAF8FF] text-sm focus:outline-none focus:border-violet-600"></textarea>
+            </div>
+
+            <!-- Джерело HTML-вправи: вкладки Файл / Шлях -->
+            <div class="pt-1">
+              <label class="block text-xs font-bold uppercase tracking-wider text-violet-900/75 mb-2">Підключення HTML-файлу вправи *</label>
+              <div class="grid grid-cols-2 gap-1.5 bg-violet-100/70 p-1 rounded-xl mb-3">
+                <button type="button" id="tab-source-file" onclick="switchSourceMode('file')" class="py-2 px-3 rounded-lg text-xs font-bold bg-white text-violet-700 shadow-sm transition">
+                  📁 Завантажити .html файл
+                </button>
+                <button type="button" id="tab-source-url" onclick="switchSourceMode('url')" class="py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:text-violet-900 transition">
+                  🔗 Шлях / посилання (.html)
+                </button>
+              </div>
+
+              <!-- Режим 1: Завантаження .html файлу з диска -->
+              <div id="source-mode-file" class="space-y-2">
+                <label class="flex flex-col items-center justify-center w-full p-5 border-2 border-dashed border-violet-300 hover:border-violet-500 rounded-2xl bg-violet-50/50 hover:bg-violet-50 cursor-pointer transition text-center">
+                  <svg class="w-8 h-8 text-violet-500 mb-1.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                  </svg>
+                  <span class="text-sm font-semibold text-violet-700">Оберіть файл вправи (.html)</span>
+                  <span class="text-xs text-slate-500 mt-0.5">Файл автоматично вбудується у портал</span>
+                  <input type="file" id="ex-html-file" accept=".html,.htm,text/html" onchange="handleHtmlFileUpload(event)" class="hidden" />
+                </label>
+                <div id="uploaded-file-status" class="hidden text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-xl flex items-center justify-between">
+                  <span id="uploaded-file-name">Файл завантажено</span>
+                  <button type="button" onclick="clearUploadedHtml()" class="text-rose-600 font-bold hover:underline ml-2">Видалити</button>
+                </div>
+              </div>
+
+              <!-- Режим 2: Відносний шлях або URL -->
+              <div id="source-mode-url" class="hidden space-y-1.5">
+                <input type="text" id="ex-url" placeholder="Напр.: exercises/math5-fractions.html або https://..." class="w-full px-3.5 py-2.5 rounded-xl border border-[#E4DDFB] bg-[#FAF8FF] text-sm font-mono focus:outline-none focus:border-violet-600" />
+                <p class="text-xs text-slate-500">Вкажіть відносний шлях до HTML-файлу у вашому репозиторії GitHub Pages або зовнішнє посилання.</p>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-3 px-4 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-sm shadow-md shadow-violet-200 transition">
+              Зберегти вправу у вибраний клас
+            </button>
+          </form>
+
+          <!-- Додаткові налаштування: Бекап JSON та зміна PIN-коду -->
+          <div class="bg-white rounded-3xl border border-[#E4DDFB] p-6 shadow-sm space-y-4">
+            <h3 class="text-base font-extrabold text-slate-900">Резервне копіювання та безпека</h3>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="exportJsonBackup()" class="px-3.5 py-2 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-800 text-xs font-bold transition">
+                ⬇ Експорт бази (.json)
+              </button>
+              <label class="px-3.5 py-2 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-800 text-xs font-bold cursor-pointer transition">
+                ⬆ Імпорт бази (.json)
+                <input type="file" accept=".json" onchange="importJsonBackup(event)" class="hidden" />
+              </label>
+              <button type="button" onclick="resetToDemoData()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">
+                ↺ Скинути до початкових
+              </button>
+            </div>
+
+            <div class="pt-3 border-t border-violet-100 flex items-center gap-2">
+              <input type="password" id="new-admin-pin" maxlength="12" placeholder="Новий PIN-код адмінки" class="flex-1 px-3 py-2 rounded-xl border border-[#E4DDFB] bg-[#FAF8FF] text-xs focus:outline-none focus:border-violet-600" />
+              <button type="button" onclick="changeAdminPin()" class="px-3.5 py-2 rounded-xl bg-violet-900 hover:bg-violet-950 text-white text-xs font-bold transition">
+                Змінити PIN
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Права колонка (7/12): Список усіх вправ за класами з управлінням -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="bg-white rounded-3xl border border-[#E4DDFB] p-6 shadow-sm space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-violet-100 pb-4">
+              <div>
+                <h2 class="text-lg font-extrabold text-slate-900">Усі вправи порталу (<span id="admin-total-count" class="text-violet-700">0</span>)</h2>
+                <p class="text-xs text-slate-500">Фільтруйте за класом, тестуйте запуск або редагуйте</p>
+              </div>
+              <select id="admin-filter-section" onchange="renderAdminExercisesList()" class="px-3 py-2 rounded-xl border border-[#E4DDFB] bg-[#FAF8FF] text-xs font-bold text-violet-900">
+                <option value="all">Усі предмети та класи</option>
+              </select>
+            </div>
+
+            <div id="admin-exercises-list" class="space-y-3 max-h-[680px] overflow-y-auto pr-1">
+              <!-- Список вправ в адмінці -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Підвал сайту -->
+  <footer class="bg-[#FAF8FF] border-t border-[#E4DDFB] mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-slate-500">
+      <div>
+        © <span id="current-year"></span> Кабінет інформатики та математики Валентини Рибачук. Пізнавай, тренуйся та рухайся вперед!
+      </div>
+      <div class="flex items-center gap-4">
+        <button onclick="navigateTo('home')" class="hover:text-violet-700 font-medium">На головну</button>
+        <button onclick="openAdminGate()" class="hover:text-violet-700 font-medium">Вхід для вчителя</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== МОДАЛЬНЕ ВІКНО АВТОРИЗАЦІЇ В АДМІНКУ ==================== -->
+  <div id="admin-auth-modal" class="hidden fixed inset-0 z-50 bg-violet-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-[#E4DDFB] space-y-5 animate-fade-in">
+      <div class="flex items-center justify-between">
+        <div class="w-11 h-11 rounded-2xl bg-violet-100 text-violet-600 flex items-center justify-center">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </div>
+        <button onclick="closeAdminAuthModal()" class="p-2 rounded-xl text-slate-400 hover:text-violet-800 hover:bg-violet-50">✕</button>
+      </div>
+
+      <div>
+        <h3 class="text-xl font-extrabold text-slate-900">Вхід у панель вчителя</h3>
+        <p class="text-sm text-slate-500 mt-1">Введіть PIN-код адміністратора для додавання та редагування HTML-вправ.</p>
+      </div>
+
+      <form onsubmit="verifyAdminPin(event)" class="space-y-4">
+        <div>
+          <input type="password" id="admin-pin-input" placeholder="Введіть PIN-код" required class="w-full px-4 py-3 rounded-xl border border-[#E4DDFB] bg-[#FAF8FF] text-center text-lg font-mono tracking-widest focus:outline-none focus:border-violet-600" />
+          <p class="text-xs text-slate-400 mt-2 text-center">Початковий PIN-код за замовчуванням: <code class="bg-violet-50 text-violet-800 px-1.5 py-0.5 rounded font-bold">1234</code></p>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-sm shadow-md shadow-violet-200 transition">
+          Увійти в адмінку
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== МОДАЛЬНИЙ ПЛЕЄР ІНТЕРАКТИВНИХ HTML-ВПРАВ ==================== -->
+  <div id="exercise-player-modal" class="hidden fixed inset-0 z-50 bg-violet-950/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-5">
+    <div id="player-container" class="bg-white rounded-3xl w-full max-w-6xl h-[90vh] flex flex-col overflow-hidden shadow-2xl border border-[#E4DDFB] transition-all">
+      <!-- Верхня панель керування плеєром -->
+      <div class="bg-violet-950 text-white px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <span id="player-section-badge" class="px-2.5 py-1 rounded-lg bg-violet-600 text-xs font-bold shrink-0">Клас</span>
+          <h3 id="player-title" class="font-bold text-sm sm:text-base truncate">Назва вправи</h3>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="openExerciseInNewTab()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-violet-100 transition" title="Відкрити тренажер у новій вкладці браузера">
+            <span>↗ У новій вкладці</span>
+          </button>
+          <button onclick="togglePlayerFullscreen()" id="btn-player-fullscreen" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-violet-100 transition">
+            <span>⛶ На весь екран</span>
+          </button>
+          <button onclick="closeExercisePlayer()" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white transition">
+            <span>✕ Закрити</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Контейнер iframe для запуску HTML-файлу -->
+      <div class="flex-1 bg-[#F6F3FF] relative">
+        <iframe
+          id="exercise-iframe"
+          class="w-full h-full border-0 bg-white"
+          sandbox="allow-scripts allow-forms allow-same-origin allow-modals allow-popups"
+          title="Інтерактивна вправа"
+        ></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- Спливаюче повідомлення (Toast) замість alert() -->
+  <div id="toast-notification" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300">
+    <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-3 text-sm font-medium">
+      <span id="toast-icon" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+      <span id="toast-message">Повідомлення</span>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- ОСНОВНА ЛОГІКА ПОРТАЛУ (JAVASCRIPT)                                   -->
+  <!-- ===================================================================== -->
+  <script>
+    // Опис усіх розділів (класів) порталу
+    const SECTIONS = [
+      { id: 'math-5', subject: 'Математика', grade: '5 клас', shortLabel: 'Матем. 5 кл.', icon: '📐', title: 'Математика • 5 клас', description: 'Натуральні числа, рівняння, звичайні та десяткові дроби, геометричні фігури.' },
+      { id: 'cs-5',   subject: 'Інформатика', grade: '5 клас', shortLabel: 'Інформ. 5 кл.', icon: '💻', title: 'Інформатика • 5 клас', description: 'Інформаційні процеси, комп’ютер та алгоритми з виконавцями.' },
+      { id: 'cs-6',   subject: 'Інформатика', grade: '6 клас', shortLabel: 'Інформ. 6 кл.', icon: '🎨', title: 'Інформатика • 6 клас', description: 'Комп’ютерна графіка, презентації та алгоритми з розгалуженням і циклами.' },
+      { id: 'cs-7',   subject: 'Інформатика', grade: '7 клас', shortLabel: 'Інформ. 7 кл.', icon: '🌐', title: 'Інформатика • 7 клас', description: 'Електронна пошта, хмарні сервіси та моделювання в середовищі програмування.' },
+      { id: 'cs-8',   subject: 'Інформатика', grade: '8 клас', shortLabel: 'Інформ. 8 кл.', icon: '🐍', title: 'Інформатика • 8 клас', description: 'Кодування даних, апаратне забезпечення та основи програмування мовою Python.' },
+      { id: 'cs-9',   subject: 'Інформатика', grade: '9 клас', shortLabel: 'Інформ. 9 кл.', icon: '📊', title: 'Інформатика • 9 клас', description: 'Комп’ютерні мережі, інформаційна безпека, табличний процесор та 3D-графіка.' },
+      { id: 'cs-10',  subject: 'Інформатика', grade: '10 клас', shortLabel: 'Інформ. 10 кл.', icon: '🌍', title: 'Інформатика • 10 клас', description: 'Інформаційні технології в суспільстві, вебтехнології (HTML/CSS) та мультимедіа.' },
+      { id: 'cs-11',  subject: 'Інформатика', grade: '11 клас', shortLabel: 'Інформ. 11 кл.', icon: '🗄️', title: 'Інформатика • 11 клас', description: 'Бази даних, системи керування базами даних (СКБД) та основи штучного інтелекту.' }
+    ];
+
+    const EXERCISE_TYPES = ['Усі', 'Тренажер', 'Інтерактивна вправа', 'Тест / Вікторина', 'Практична робота'];
+
+    /* BAKED_CONFIG_START */
+    const DEFAULT_PIN = "1234";
+    const INITIAL_EXERCISES = [
+      {
+        id: "demo-math-5",
+        sectionId: "math-5",
+        title: "Тренажер усного рахунку та рівнянь (5 клас)",
+        type: "Тренажер",
+        description: "Інтерактивний генератор прикладів на додавання, віднімання, множення, ділення та прості рівняння.",
+        sourceType: "html",
+        url: "",
+        createdAt: "Базовий тренажер",
+        htmlContent: "<!DOCTYPE html><html lang='uk'><head><meta charset='UTF-8'><style>body{font-family:sans-serif;background:#f6f3ff;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0}.card{background:#fff;padding:2rem;border-radius:1.5rem;box-shadow:0 10px 25px rgba(109,40,217,.1);max-width:420px;width:90%;text-align:center}h2{color:#4c1d95;margin-top:0}.task{font-size:2rem;font-weight:800;color:#7c3aed;margin:1.2rem 0}input{font-size:1.3rem;padding:.6rem;width:140px;text-align:center;border:2px solid #ddd6fe;border-radius:.8rem;outline:none}button{margin-top:1rem;background:#7c3aed;color:#fff;border:none;padding:.75rem 1.5rem;border-radius:.8rem;font-weight:700;cursor:pointer;font-size:1rem}button:hover{background:#6d28d9}#res{margin-top:1rem;font-weight:700;min-height:1.5rem}</style></head><body><div class='card'><h2>Математика • 5 клас</h2><p>Розв’яжіть рівняння або обчисліть вираз:</p><div class='task' id='q'></div><input type='number' id='ans' placeholder='Відповідь'/><br><button onclick='check()'>Перевірити</button><div id='res'></div><div style='margin-top:1rem;font-size:.85rem;color:#64748b'>Правильних відповідей: <b id='score'>0</b></div></div><script>let expected=0,score=0;function next(){const a=Math.floor(Math.random()*30)+10,b=Math.floor(Math.random()*25)+5;expected=a+b;document.getElementById('q').textContent='x - '+b+' = '+a;document.getElementById('ans').value='';document.getElementById('ans').focus()}function check(){const v=Number(document.getElementById('ans').value);const r=document.getElementById('res');if(v===expected){score++;document.getElementById('score').textContent=score;r.style.color='#059669';r.textContent='Чудово! Правильно!';setTimeout(next,900)}else{r.style.color='#e11d48';r.textContent='Спробуйте ще раз!'}}next();<\/script></body></html>"
+      },
+      {
+        id: "demo-cs-5",
+        sectionId: "cs-5",
+        title: "Алгоритми та виконавець Робот",
+        type: "Інтерактивна вправа",
+        description: "Складіть послідовність команд (Вперед, Вправо, Вліво), щоб провести Робота до фінішу.",
+        sourceType: "html",
+        url: "",
+        createdAt: "Базовий тренажер",
+        htmlContent: "<!DOCTYPE html><html lang='uk'><head><meta charset='UTF-8'><style>body{font-family:sans-serif;background:#f6f3ff;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0}.box{background:#fff;padding:1.8rem;border-radius:1.5rem;box-shadow:0 10px 25px rgba(109,40,217,.1);text-align:center;max-width:460px;width:92%}.grid{display:grid;grid-template-columns:repeat(5,48px);gap:6px;justify-content:center;margin:1rem auto}.cell{width:48px;height:48px;border-radius:10px;background:#ede9fe;display:flex;align-items:center;justify-content:center;font-size:1.4rem}.btns button{margin:4px;padding:.55rem .9rem;border:none;border-radius:.7rem;background:#7c3aed;color:#fff;font-weight:700;cursor:pointer}.btns button.sec{background:#e2e8f0;color:#1e293b}</style></head><body><div class='box'><h2 style='color:#4c1d95;margin:0 0 .4rem'>Виконавець Робот</h2><p style='margin:0;color:#64748b;font-size:.9rem'>Доведіть 🤖 до зірочки ⭐</p><div class='grid' id='g'></div><div class='btns'><button onclick='move(0,-1)'>⬆ Вгору</button><button onclick='move(0,1)'>⬇ Вниз</button><button onclick='move(-1,0)'>⬅ Вліво</button><button onclick='move(1,0)'>➡ Вправо</button><button class='sec' onclick='reset()'>↺ Спочатку</button></div><p id='msg' style='font-weight:700;color:#059669;min-height:1.4rem'></p></div><script>let rx=0,ry=0;const tx=4,ty=3;function draw(){const g=document.getElementById('g');g.innerHTML='';for(let y=0;y<5;y++)for(let x=0;x<5;x++){const d=document.createElement('div');d.className='cell';if(x===rx&&y===ry)d.textContent='🤖';else if(x===tx&&y===ty)d.textContent='⭐';g.appendChild(d)}}function move(dx,dy){rx=Math.max(0,Math.min(4,rx+dx));ry=Math.max(0,Math.min(4,ry+dy));draw();document.getElementById('msg').textContent=(rx===tx&&ry===ty)?'Завдання виконано! Алгоритм успішний!':''}function reset(){rx=0;ry=0;draw();document.getElementById('msg').textContent=''}draw();<\/script></body></html>"
+      },
+      {
+        id: "demo-cs-8",
+        sectionId: "cs-8",
+        title: "Тренажер двійкового кодування (8 клас)",
+        type: "Тренажер",
+        description: "Переведення чисел із десяткової системи числення у двійкову та навпаки.",
+        sourceType: "html",
+        url: "",
+        createdAt: "Базовий тренажер",
+        htmlContent: "<!DOCTYPE html><html lang='uk'><head><meta charset='UTF-8'><style>body{font-family:sans-serif;background:#f6f3ff;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0}.card{background:#fff;padding:2rem;border-radius:1.5rem;box-shadow:0 10px 25px rgba(109,40,217,.1);max-width:440px;width:90%;text-align:center}h2{color:#4c1d95;margin-top:0}.num{font-size:2.2rem;font-weight:800;color:#7c3aed;margin:1rem 0}input{font-size:1.2rem;padding:.6rem;width:180px;text-align:center;border:2px solid #ddd6fe;border-radius:.8rem;font-family:monospace}button{margin-top:1rem;background:#7c3aed;color:#fff;border:none;padding:.75rem 1.5rem;border-radius:.8rem;font-weight:700;cursor:pointer}</style></head><body><div class='card'><h2>Двійкове кодування • 8 клас</h2><p>Запишіть десяткове число у двійковій системі:</p><div class='num' id='dec'></div><input type='text' id='bin' placeholder='Напр. 10110'/><br><button onclick='check()'>Перевірити</button><p id='status' style='font-weight:700;min-height:1.4rem'></p></div><script>let n=0;function gen(){n=Math.floor(Math.random()*30)+2;document.getElementById('dec').textContent=n+'₁₀ = ?₂';document.getElementById('bin').value=''}function check(){const val=document.getElementById('bin').value.trim();const st=document.getElementById('status');if(val===n.toString(2)){st.style.color='#059669';st.textContent='Правильно! '+n+'₁₀ = '+val+'₂';setTimeout(()=>{st.textContent='';gen()},1100)}else{st.style.color='#e11d48';st.textContent='Помилка. Перевірте розряди!'}}gen();<\/script></body></html>"
+      }
+    ];
+    /* BAKED_CONFIG_END */
+
+    const STORAGE_KEY_EXERCISES = 'math_cs_portal_exercises_v2';
+    const STORAGE_KEY_PIN = 'math_cs_portal_pin_v2';
+
+    let exercises = [];
+    let currentView = 'home';
+    let activeSectionId = 'math-5';
+    let activeTypeFilter = 'Усі';
+    let isAdminAuthenticated = false;
+    let currentSourceMode = 'file';
+    let uploadedHtmlContent = '';
+    let activePlayerExercise = null;
+
+    // =========================================================================
+    // 1. ІНІЦІАЛІЗАЦІЯ
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('current-year').textContent = new Date().getFullYear();
+      loadExercises();
+      populateSectionSelects();
+      renderNavigationTabs();
+      renderHomeView();
+    });
+
+    function loadExercises() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY_EXERCISES);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            exercises = parsed;
+            return;
+          }
+        }
+      } catch (err) {
+        console.warn('Помилка читання localStorage:', err);
+      }
+      exercises = [...INITIAL_EXERCISES];
+    }
+
+    function persistExercises() {
+      try {
+        localStorage.setItem(STORAGE_KEY_EXERCISES, JSON.stringify(exercises));
+      } catch (err) {
+        showToast('Ліміт пам’яті браузера вичерпано. Завантажте оновлений index.html!', 'error');
+      }
+    }
+
+    function getAdminPin() {
+      return localStorage.getItem(STORAGE_KEY_PIN) || DEFAULT_PIN;
+    }
+
+    function populateSectionSelects() {
+      const formSelect = document.getElementById('ex-section');
+      const filterSelect = document.getElementById('admin-filter-section');
+
+      formSelect.innerHTML = SECTIONS.map(sec =>
+        `<option value="${sec.id}">${sec.icon} ${sec.title}</option>`
+      ).join('');
+
+      filterSelect.innerHTML = `<option value="all">Усі предмети та класи (${exercises.length})</option>` +
+        SECTIONS.map(sec => `<option value="${sec.id}">${sec.title}</option>`).join('');
+    }
+
+    // =========================================================================
+    // 2. НАВІГАЦІЯ ТА ДОСТУПНІСТЬ
+    // =========================================================================
+    function setFontSize(size) {
+      const html = document.documentElement;
+      html.classList.remove('font-small', 'font-large');
+      if (size === 'sm') html.classList.add('font-small');
+      if (size === 'lg') html.classList.add('font-large');
+
+      ['sm', 'md', 'lg'].forEach(s => {
+        const btn = document.getElementById('btn-font-' + s);
+        if (!btn) return;
+        if (s === size) {
+          btn.className = 'px-2 py-1 text-xs font-semibold rounded-md bg-white text-violet-700 shadow-sm transition';
+        } else {
+          btn.className = 'px-2 py-1 text-xs font-semibold rounded-md text-slate-600 hover:bg-white transition';
+        }
+      });
+    }
+
+    function navigateTo(view, sectionId = null) {
+      currentView = view;
+      if (sectionId) {
+        activeSectionId = sectionId;
+        activeTypeFilter = 'Усі';
+      }
+
+      document.getElementById('view-home').classList.toggle('hidden', view !== 'home');
+      document.getElementById('view-section').classList.toggle('hidden', view !== 'section');
+      document.getElementById('view-admin').classList.toggle('hidden', view !== 'admin');
+
+      renderNavigationTabs();
+
+      if (view === 'home') {
+        renderHomeView();
+      } else if (view === 'section') {
+        renderSectionView();
+      } else if (view === 'admin') {
+        populateSectionSelects();
+        renderAdminExercisesList();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderNavigationTabs() {
+      const nav = document.getElementById('section-tabs');
+      let html = `
+        <button onclick="navigateTo('home')" data-tab="home"
+          class="nav-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition flex items-center gap-1.5 ${currentView === 'home' ? 'bg-violet-600 text-white shadow-sm shadow-violet-200' : 'text-slate-600 hover:bg-violet-100/70 hover:text-violet-900'}">
+          <span>🏠 Головна</span>
+        </button>
+      `;
+
+      SECTIONS.forEach(sec => {
+        const count = exercises.filter(e => e.sectionId === sec.id).length;
+        const isActive = currentView === 'section' && activeSectionId === sec.id;
+        const activeClasses = sec.subject === 'Математика'
+          ? 'bg-fuchsia-600 text-white shadow-sm shadow-fuchsia-200'
+          : 'bg-violet-600 text-white shadow-sm shadow-violet-200';
+        const inactiveClasses = 'text-slate-600 hover:bg-violet-100/70 hover:text-violet-900';
+
+        html += `
+          <button onclick="navigateTo('section', '${sec.id}')" data-tab="${sec.id}"
+            class="nav-pill px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-1.5 ${isActive ? activeClasses : inactiveClasses}">
+            <span>${sec.icon}</span>
+            <span>${sec.shortLabel}</span>
+            <span class="px-1.5 py-0.5 text-[11px] rounded-full ${isActive ? 'bg-white/25 text-white' : 'bg-violet-100 text-violet-700'}">${count}</span>
+          </button>
+        `;
+      });
+
+      nav.innerHTML = html;
+    }
+
+    // =========================================================================
+    // 3. ГОЛОВНА СТОРІНКА ТА ГЛОБАЛЬНИЙ ПОШУК
+    // =========================================================================
+    function handleGlobalSearch(rawQuery) {
+      const q = rawQuery.trim().toLowerCase();
+      const resultsBox = document.getElementById('global-search-results');
+      const overviewBox = document.getElementById('home-sections-overview');
+      const recentBox = document.getElementById('home-recent-block');
+
+      if (!q) {
+        resultsBox.classList.add('hidden');
+        overviewBox.classList.remove('hidden');
+        recentBox.classList.remove('hidden');
+        return;
+      }
+
+      const matched = exercises.filter(ex => {
+        const sec = SECTIONS.find(s => s.id === ex.sectionId);
+        const secTitle = sec ? sec.title.toLowerCase() : '';
+        return ex.title.toLowerCase().includes(q) ||
+               ex.description.toLowerCase().includes(q) ||
+               ex.type.toLowerCase().includes(q) ||
+               secTitle.includes(q);
+      });
+
+      document.getElementById('search-count').textContent = matched.length;
+      const grid = document.getElementById('search-cards-grid');
+
+      if (matched.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-[#E4DDFB] p-8 text-center text-slate-500 text-sm">За запитом «${escapeHtml(rawQuery)}» вправ не знайдено.</div>`;
+      } else {
+        grid.innerHTML = matched.map(ex => createExerciseCardHtml(ex, true)).join('');
+      }
+
+      resultsBox.classList.remove('hidden');
+      overviewBox.classList.add('hidden');
+      recentBox.classList.add('hidden');
+    }
+
+    function clearGlobalSearch() {
+      const input = document.getElementById('global-search');
+      input.value = '';
+      handleGlobalSearch('');
+    }
+
+    function renderHomeView() {
+      document.getElementById('total-stats-badge').textContent = `Всього вправ на порталі: ${exercises.length}`;
+
+      const overviewGrid = document.getElementById('sections-overview-grid');
+      overviewGrid.innerHTML = SECTIONS.map(sec => {
+        const count = exercises.filter(e => e.sectionId === sec.id).length;
+        const isMath = sec.subject === 'Математика';
+        return `
+          <button onclick="navigateTo('section', '${sec.id}')"
+            class="group text-left bg-white rounded-2xl p-5 border border-[#E4DDFB] hover:border-${isMath ? 'fuchsia' : 'violet'}-400 shadow-sm hover:shadow-md hover:shadow-violet-100 transition flex flex-col justify-between">
+            <div class="flex items-start justify-between gap-2">
+              <span class="w-11 h-11 rounded-2xl ${isMath ? 'bg-fuchsia-100 text-fuchsia-700' : 'bg-violet-100 text-violet-700'} flex items-center justify-center text-2xl group-hover:scale-110 transition-transform">
+                ${sec.icon}
+              </span>
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold ${isMath ? 'bg-fuchsia-50 text-fuchsia-700' : 'bg-violet-50 text-violet-700'}">
+                ${count} ${getPluralExercises(count)}
+              </span>
+            </div>
+            <div class="mt-4">
+              <div class="text-xs font-bold uppercase tracking-wider ${isMath ? 'text-fuchsia-600' : 'text-violet-600'}">${sec.subject}</div>
+              <div class="text-lg font-extrabold text-slate-900 group-hover:text-violet-700 transition">${sec.grade}</div>
+              <p class="text-xs text-slate-500 mt-1 line-clamp-2">${sec.description}</p>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      const recentGrid = document.getElementById('recent-exercises-grid');
+      const recentList = [...exercises].reverse().slice(0, 6);
+      recentGrid.innerHTML = recentList.map(ex => createExerciseCardHtml(ex, true)).join('');
+    }
+
+    function createExerciseCardHtml(ex, showSectionBadge = false) {
+      const sec = SECTIONS.find(s => s.id === ex.sectionId) || SECTIONS[0];
+      const isMath = sec.subject === 'Математика';
+      const sourceBadge = ex.sourceType === 'html'
+        ? '<span class="text-[11px] font-mono text-violet-700 bg-violet-50 px-2 py-0.5 rounded-md border border-violet-200/60">HTML-вправа</span>'
+        : '<span class="text-[11px] font-mono text-purple-700 bg-purple-50 px-2 py-0.5 rounded-md border border-purple-200/60">Веб-сторінка</span>';
+
+      return `
+        <article class="bg-white rounded-2xl border border-[#E4DDFB] hover:border-violet-400 p-5 shadow-sm hover:shadow-md hover:shadow-violet-100 transition flex flex-col justify-between">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${isMath ? 'bg-fuchsia-100 text-fuchsia-800' : 'bg-violet-100 text-violet-800'}">
+                ${escapeHtml(ex.type)}
+              </span>
+              ${showSectionBadge ? `<span class="text-xs font-semibold text-violet-700/80">${sec.icon} ${sec.shortLabel}</span>` : sourceBadge}
+            </div>
+
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">
+              ${escapeHtml(ex.title)}
+            </h3>
+
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              ${escapeHtml(ex.description)}
+            </p>
+          </div>
+
+          <div class="pt-5 mt-4 border-t border-violet-100/80 flex items-center justify-between gap-2">
+            <span class="text-xs text-slate-400">${escapeHtml(ex.createdAt || '')}</span>
+            <button onclick="launchExercise('${ex.id}')"
+              class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl ${isMath ? 'bg-fuchsia-600 hover:bg-fuchsia-700 shadow-fuchsia-200' : 'bg-violet-600 hover:bg-violet-700 shadow-violet-200'} text-white text-xs sm:text-sm font-bold shadow-sm transition">
+              <span>▶ Запустити</span>
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    // =========================================================================
+    // 4. СТОРІНКА ОКРЕМОГО РОЗДІЛУ КЛАСУ
+    // =========================================================================
+    function renderSectionView() {
+      const sec = SECTIONS.find(s => s.id === activeSectionId) || SECTIONS[0];
+      const isMath = sec.subject === 'Математика';
+
+      const headerCard = document.getElementById('section-header-card');
+      headerCard.className = `rounded-3xl p-6 sm:p-8 border shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 ${
+        isMath ? 'bg-gradient-to-r from-fuchsia-50 via-purple-50 to-violet-50 border-fuchsia-200' : 'bg-gradient-to-r from-[#FAF8FF] via-violet-50 to-purple-50 border-[#E4DDFB]'
+      }`;
+
+      const badge = document.getElementById('sec-badge');
+      badge.textContent = `${sec.icon} ${sec.subject}`;
+      badge.className = `px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${
+        isMath ? 'bg-fuchsia-200/70 text-fuchsia-900' : 'bg-violet-200/70 text-violet-900'
+      }`;
+
+      document.getElementById('sec-title').textContent = sec.title;
+      document.getElementById('sec-desc').textContent = sec.description;
+      document.getElementById('section-search').value = '';
+
+      renderTypeFilters();
+      renderCurrentSectionExercises();
+    }
+
+    function renderTypeFilters() {
+      const container = document.getElementById('type-filter-buttons');
+      container.innerHTML = EXERCISE_TYPES.map(type => {
+        const active = activeTypeFilter === type;
+        return `
+          <button onclick="setTypeFilter('${type}')"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${
+              active ? 'bg-violet-700 text-white shadow-sm' : 'bg-violet-50 text-violet-800 hover:bg-violet-100'
+            }">
+            ${type}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setTypeFilter(type) {
+      activeTypeFilter = type;
+      renderTypeFilters();
+      renderCurrentSectionExercises();
+    }
+
+    function renderCurrentSectionExercises() {
+      const searchVal = (document.getElementById('section-search').value || '').trim().toLowerCase();
+      const totalInSection = exercises.filter(e => e.sectionId === activeSectionId);
+      document.getElementById('sec-count').textContent = `${totalInSection.length} ${getPluralExercises(totalInSection.length)}`;
+
+      const filtered = totalInSection.filter(ex => {
+        const matchType = activeTypeFilter === 'Усі' || ex.type === activeTypeFilter;
+        const matchQuery = !searchVal ||
+          ex.title.toLowerCase().includes(searchVal) ||
+          ex.description.toLowerCase().includes(searchVal);
+        return matchType && matchQuery;
+      });
+
+      const grid = document.getElementById('section-exercises-grid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-3xl border border-dashed border-violet-300 p-10 text-center space-y-3">
+            <div class="text-4xl">📂</div>
+            <h3 class="text-lg font-bold text-slate-800">У цьому розділі поки немає вправ за обраним фільтром</h3>
+            <p class="text-sm text-slate-500 max-w-md mx-auto">Вчитель може додати сюди інтерактивну вправу або тренажер у форматі HTML-файлу через панель керування.</p>
+            <button onclick="quickAddForCurrentSection()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-violet-600 text-white text-sm font-bold hover:bg-violet-700 transition">
+              + Додати вправу в цей клас
+            </button>
+          </div>
+        `;
+      } else {
+        grid.innerHTML = filtered.map(ex => createExerciseCardHtml(ex, false)).join('');
+      }
+    }
+
+    function quickAddForCurrentSection() {
+      const targetSec = activeSectionId;
+      if (isAdminAuthenticated) {
+        navigateTo('admin');
+        document.getElementById('ex-section').value = targetSec;
+      } else {
+        openAdminAuthModal(targetSec);
+      }
+    }
+
+    // =========================================================================
+    // 5. ПЛЕЄР ІНТЕРАКТИВНИХ HTML-ВПРАВ
+    // =========================================================================
+    function launchExercise(id) {
+      const ex = exercises.find(item => item.id === id);
+      if (!ex) return;
+
+      activePlayerExercise = ex;
+      const sec = SECTIONS.find(s => s.id === ex.sectionId);
+      document.getElementById('player-section-badge').textContent = sec ? sec.shortLabel : 'Вправа';
+      document.getElementById('player-title').textContent = ex.title;
+
+      const iframe = document.getElementById('exercise-iframe');
+      if (ex.sourceType === 'url' && ex.url) {
+        iframe.removeAttribute('srcdoc');
+        iframe.src = ex.url;
+      } else {
+        iframe.removeAttribute('src');
+        iframe.srcdoc = ex.htmlContent || '<p style="font-family:sans-serif;padding:2rem">Вміст вправи порожній.</p>';
+      }
+
+      document.getElementById('exercise-player-modal').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeExercisePlayer() {
+      const modal = document.getElementById('exercise-player-modal');
+      const iframe = document.getElementById('exercise-iframe');
+      const container = document.getElementById('player-container');
+
+      iframe.srcdoc = '';
+      iframe.removeAttribute('src');
+      container.classList.remove('!max-w-full', '!h-full', '!rounded-none');
+      modal.classList.remove('!p-0');
+      modal.classList.add('hidden');
+      document.body.style.overflow = '';
+      activePlayerExercise = null;
+    }
+
+    function togglePlayerFullscreen() {
+      const modal = document.getElementById('exercise-player-modal');
+      const container = document.getElementById('player-container');
+      modal.classList.toggle('!p-0');
+      container.classList.toggle('!max-w-full');
+      container.classList.toggle('!h-full');
+      container.classList.toggle('!rounded-none');
+    }
+
+    function openExerciseInNewTab() {
+      if (!activePlayerExercise) return;
+      if (activePlayerExercise.sourceType === 'url' && activePlayerExercise.url) {
+        window.open(activePlayerExercise.url, '_blank');
+        return;
+      }
+      const blob = new Blob([activePlayerExercise.htmlContent || ''], { type: 'text/html;charset=utf-8' });
+      const blobUrl = URL.createObjectURL(blob);
+      window.open(blobUrl, '_blank');
+    }
+
+    // =========================================================================
+    // 6. ПАНЕЛЬ АДМІНІСТРАТОРА (АВТОРИЗАЦІЯ, CRUD, ФАЙЛИ ТА ЕКСПОРТ)
+    // =========================================================================
+    let pendingTargetSection = null;
+
+    function openAdminGate() {
+      if (isAdminAuthenticated) {
+        navigateTo('admin');
+      } else {
+        openAdminAuthModal();
+      }
+    }
+
+    function openAdminAuthModal(targetSection = null) {
+      pendingTargetSection = targetSection;
+      document.getElementById('admin-pin-input').value = '';
+      document.getElementById('admin-auth-modal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('admin-pin-input').focus(), 80);
+    }
+
+    function closeAdminAuthModal() {
+      document.getElementById('admin-auth-modal').classList.add('hidden');
+    }
+
+    function verifyAdminPin(event) {
+      event.preventDefault();
+      const entered = document.getElementById('admin-pin-input').value.trim();
+      if (entered === getAdminPin()) {
+        isAdminAuthenticated = true;
+        document.getElementById('admin-active-dot').classList.remove('hidden');
+        closeAdminAuthModal();
+        navigateTo('admin');
+        if (pendingTargetSection) {
+          document.getElementById('ex-section').value = pendingTargetSection;
+          pendingTargetSection = null;
+        }
+        showToast('Вхід у панель вчителя виконано успішно!', 'success');
+      } else {
+        showToast('Невірний PIN-код. Спробуйте ще раз.', 'error');
+      }
+    }
+
+    function logoutAdmin() {
+      isAdminAuthenticated = false;
+      document.getElementById('admin-active-dot').classList.add('hidden');
+      navigateTo('home');
+      showToast('Ви вийшли з режиму адміністратора.', 'info');
+    }
+
+    function switchSourceMode(mode) {
+      currentSourceMode = mode;
+      const tabFile = document.getElementById('tab-source-file');
+      const tabUrl = document.getElementById('tab-source-url');
+      const boxFile = document.getElementById('source-mode-file');
+      const boxUrl = document.getElementById('source-mode-url');
+
+      if (mode === 'file') {
+        tabFile.className = 'py-2 px-3 rounded-lg text-xs font-bold bg-white text-violet-700 shadow-sm transition';
+        tabUrl.className = 'py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:text-violet-900 transition';
+        boxFile.classList.remove('hidden');
+        boxUrl.classList.add('hidden');
+      } else {
+        tabUrl.className = 'py-2 px-3 rounded-lg text-xs font-bold bg-white text-violet-700 shadow-sm transition';
+        tabFile.className = 'py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:text-violet-900 transition';
+        boxUrl.classList.remove('hidden');
+        boxFile.classList.add('hidden');
+      }
+    }
+
+    function handleHtmlFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        uploadedHtmlContent = e.target.result;
+        document.getElementById('uploaded-file-name').textContent = `✓ ${file.name} (${Math.max(1, Math.round(file.size / 1024))} КБ)`;
+        document.getElementById('uploaded-file-status').classList.remove('hidden');
+
+        const titleInput = document.getElementById('ex-title');
+        if (!titleInput.value.trim()) {
+          titleInput.value = file.name.replace(/\.(html|htm)$/i, '').replace(/[-_]+/g, ' ');
+        }
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+
+    function clearUploadedHtml() {
+      uploadedHtmlContent = '';
+      document.getElementById('ex-html-file').value = '';
+      document.getElementById('uploaded-file-status').classList.add('hidden');
+    }
+
+    function saveExerciseForm(event) {
+      event.preventDefault();
+
+      const editId = document.getElementById('edit-exercise-id').value;
+      const sectionId = document.getElementById('ex-section').value;
+      const title = document.getElementById('ex-title').value.trim();
+      const type = document.getElementById('ex-type').value;
+      const description = document.getElementById('ex-desc').value.trim();
+      const urlVal = document.getElementById('ex-url').value.trim();
+
+      if (currentSourceMode === 'file' && !uploadedHtmlContent && !editId) {
+        showToast('Будь ласка, завантажте .html файл вправи!', 'error');
+        return;
+      }
+      if (currentSourceMode === 'url' && !urlVal) {
+        showToast('Вкажіть шлях або посилання на HTML-файл!', 'error');
+        return;
+      }
+
+      if (editId) {
+        const idx = exercises.findIndex(e => e.id === editId);
+        if (idx !== -1) {
+          exercises[idx] = {
+            ...exercises[idx],
+            sectionId,
+            title,
+            type,
+            description,
+            sourceType: currentSourceMode,
+            url: currentSourceMode === 'url' ? urlVal : '',
+            htmlContent: currentSourceMode === 'file'
+              ? (uploadedHtmlContent || exercises[idx].htmlContent)
+              : ''
+          };
+        }
+        showToast('Зміни у вправі збережено!', 'success');
+      } else {
+        const today = new Date().toLocaleDateString('uk-UA');
+        exercises.push({
+          id: 'ex-' + Date.now(),
+          sectionId,
+          title,
+          type,
+          description,
+          sourceType: currentSourceMode,
+          url: currentSourceMode === 'url' ? urlVal : '',
+          htmlContent: currentSourceMode === 'file' ? uploadedHtmlContent : '',
+          createdAt: today
+        });
+        showToast(`Вправу «${title}» успішно додано!`, 'success');
+      }
+
+      persistExercises();
+      resetExerciseForm();
+      renderNavigationTabs();
+      populateSectionSelects();
+      renderAdminExercisesList();
+    }
+
+    function editExercise(id) {
+      const ex = exercises.find(e => e.id === id);
+      if (!ex) return;
+
+      document.getElementById('edit-exercise-id').value = ex.id;
+      document.getElementById('form-heading').textContent = 'Редагувати вправу';
+      document.getElementById('cancel-edit-btn').classList.remove('hidden');
+
+      document.getElementById('ex-section').value = ex.sectionId;
+      document.getElementById('ex-title').value = ex.title;
+      document.getElementById('ex-type').value = ex.type;
+      document.getElementById('ex-desc').value = ex.description;
+
+      if (ex.sourceType === 'url') {
+        switchSourceMode('url');
+        document.getElementById('ex-url').value = ex.url || '';
+        uploadedHtmlContent = '';
+      } else {
+        switchSourceMode('file');
+        uploadedHtmlContent = ex.htmlContent || '';
+        document.getElementById('uploaded-file-name').textContent = '✓ Використовується поточний вбудований HTML';
+        document.getElementById('uploaded-file-status').classList.remove('hidden');
+      }
+
+      document.getElementById('exercise-form').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function resetExerciseForm() {
+      document.getElementById('exercise-form').reset();
+      document.getElementById('edit-exercise-id').value = '';
+      document.getElementById('form-heading').textContent = 'Додати нову HTML-вправу';
+      document.getElementById('cancel-edit-btn').classList.add('hidden');
+      clearUploadedHtml();
+      switchSourceMode('file');
+    }
+
+    function deleteExercise(id) {
+      exercises = exercises.filter(e => e.id !== id);
+      persistExercises();
+      renderNavigationTabs();
+      populateSectionSelects();
+      renderAdminExercisesList();
+      showToast('Вправу видалено.', 'info');
+    }
+
+    function renderAdminExercisesList() {
+      const filter = document.getElementById('admin-filter-section').value;
+      const list = filter === 'all'
+        ? [...exercises].reverse()
+        : [...exercises].reverse().filter(e => e.sectionId === filter);
+
+      document.getElementById('admin-total-count').textContent = list.length;
+
+      const container = document.getElementById('admin-exercises-list');
+      if (list.length === 0) {
+        container.innerHTML = '<div class="text-center py-8 text-sm text-slate-400">Немає вправ для відображення.</div>';
+        return;
+      }
+
+      container.innerHTML = list.map(ex => {
+        const sec = SECTIONS.find(s => s.id === ex.sectionId);
+        return `
+          <div class="p-4 rounded-2xl border border-[#E4DDFB] hover:border-violet-400 bg-[#FAF8FF] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-violet-100 text-violet-800">${sec ? sec.shortLabel : ''}</span>
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-white border border-[#E4DDFB] text-slate-600">${escapeHtml(ex.type)}</span>
+                <span class="text-[11px] font-mono text-violet-500">${ex.sourceType === 'html' ? 'Вбудований .html' : escapeHtml(ex.url)}</span>
+              </div>
+              <div class="font-bold text-slate-900 text-sm truncate">${escapeHtml(ex.title)}</div>
+              <div class="text-xs text-slate-500 truncate">${escapeHtml(ex.description)}</div>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="launchExercise('${ex.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition" title="Перевірити роботу вправи">
+                ▶ Тест
+              </button>
+              <button onclick="editExercise('${ex.id}')" class="px-3 py-1.5 rounded-xl bg-white border border-[#E4DDFB] hover:bg-violet-50 text-violet-800 text-xs font-bold transition">
+                ✎ Змінити
+              </button>
+              <button onclick="deleteExercise('${ex.id}')" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">
+                🗑
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function changeAdminPin() {
+      const input = document.getElementById('new-admin-pin');
+      const val = input.value.trim();
+      if (val.length < 4) {
+        showToast('PIN-код повинен містити щонайменше 4 символи.', 'error');
+        return;
+      }
+      localStorage.setItem(STORAGE_KEY_PIN, val);
+      input.value = '';
+      showToast('Новий PIN-код збережено!', 'success');
+    }
+
+    function exportJsonBackup() {
+      const blob = new Blob([JSON.stringify(exercises, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `exercises-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Резервну копію JSON завантажено.', 'success');
+    }
+
+    function importJsonBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed)) throw new Error('Невірний формат');
+          exercises = parsed;
+          persistExercises();
+          renderNavigationTabs();
+          populateSectionSelects();
+          renderAdminExercisesList();
+          showToast(`Успішно імпортовано вправ: ${exercises.length}`, 'success');
+        } catch (err) {
+          showToast('Помилка читання JSON-файлу.', 'error');
+        }
+      };
+      reader.readAsText(file, 'UTF-8');
+      event.target.value = '';
+    }
+
+    function resetToDemoData() {
+      localStorage.removeItem(STORAGE_KEY_EXERCISES);
+      exercises = [...INITIAL_EXERCISES];
+      renderNavigationTabs();
+      populateSectionSelects();
+      renderAdminExercisesList();
+      showToast('Відновлено початкові демонстраційні вправи.', 'info');
+    }
+
+    function downloadUpdatedSiteHtml() {
+      // Тимчасово ховаємо активні модальні вікна перед зняттям зліпка DOM
+      const wasAdminView = currentView === 'admin';
+      if (wasAdminView) {
+        document.getElementById('view-home').classList.remove('hidden');
+        document.getElementById('view-section').classList.add('hidden');
+        document.getElementById('view-admin').classList.add('hidden');
+        document.getElementById('admin-active-dot').classList.add('hidden');
+      }
+
+      let fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+      if (wasAdminView) {
+        document.getElementById('view-home').classList.add('hidden');
+        document.getElementById('view-admin').classList.remove('hidden');
+        document.getElementById('admin-active-dot').classList.remove('hidden');
+      }
+
+      const serializedExercises = JSON.stringify(exercises, null, 2)
+        .replace(/<\/script>/gi, '<\\/script>');
+      const serializedPin = JSON.stringify(getAdminPin());
+
+      const replacementBlock = `/* BAKED_CONFIG_START */
+    const DEFAULT_PIN = ${serializedPin};
+    const INITIAL_EXERCISES = ${serializedExercises};
+    /* BAKED_CONFIG_END */`;
+
+      const regex = /\/\* BAKED_CONFIG_START \*\/[\s\S]*?\/\* BAKED_CONFIG_END \*\//;
+      if (regex.test(fullHtml)) {
+        fullHtml = fullHtml.replace(regex, replacementBlock);
+      }
+
+      const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast('Оновлений index.html завантажено! Замініть ним файл у GitHub.', 'success');
+    }
+
+    // =========================================================================
+    // 7. ДОПОМІЖНІ УТИЛІТИ
+    // =========================================================================
+    function getPluralExercises(n) {
+      const mod10 = n % 10;
+      const mod100 = n % 100;
+      if (mod10 === 1 && mod100 !== 11) return 'вправа';
+      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return 'вправи';
+      return 'вправ';
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-violet-900 text-white'
+      };
+      toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-2xl shadow-xl text-xs sm:text-sm font-semibold pointer-events-auto animate-fade-in`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s';
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
+    }
+  </script>
+</body>
+</html>
